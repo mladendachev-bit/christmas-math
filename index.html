@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Коледна математика — събиране и изваждане с преминаване</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Mountains+of+Christmas:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --night-deep: #071a28;
+      --night: #0d2f42;
+      --pine: #14503a;
+      --pine-deep: #0a3324;
+      --frost: #d7eef8;
+      --snow: #f7fbff;
+      --gold: #e6b45a;
+      --gold-soft: #f3d59a;
+      --berry: #c4473a;
+      --berry-deep: #8f2d24;
+      --mint: #7ec8a3;
+      --ink: #102433;
+      --slide-pad: clamp(1.2rem, 3vw, 2.8rem);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      background: var(--night-deep);
+      color: var(--snow);
+      font-family: "Fredoka", system-ui, sans-serif;
+    }
+
+    body {
+      background:
+        radial-gradient(ellipse 120% 80% at 50% -10%, #1d5a78 0%, transparent 55%),
+        radial-gradient(ellipse 70% 50% at 85% 90%, rgba(20, 80, 58, 0.55) 0%, transparent 50%),
+        radial-gradient(ellipse 60% 45% at 10% 85%, rgba(196, 71, 58, 0.22) 0%, transparent 45%),
+        linear-gradient(165deg, #071a28 0%, #0d2f42 42%, #0a3324 100%);
+    }
+
+    #snow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      overflow: hidden;
+    }
+
+    .flake {
+      position: absolute;
+      top: -12px;
+      color: rgba(247, 251, 255, 0.85);
+      animation: fall linear infinite;
+      text-shadow: 0 0 6px rgba(215, 238, 248, 0.5);
+      user-select: none;
+    }
+
+    @keyframes fall {
+      0% { transform: translateY(-10vh) translateX(0) rotate(0deg); opacity: 0; }
+      8% { opacity: 1; }
+      92% { opacity: 0.85; }
+      100% { transform: translateY(105vh) translateX(28px) rotate(360deg); opacity: 0; }
+    }
+
+    .deck {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      padding: var(--slide-pad);
+      opacity: 0;
+      transform: translateY(18px) scale(0.985);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .slide.active {
+      display: flex;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .slide.leaving {
+      display: flex;
+      opacity: 0;
+      transform: translateY(-12px) scale(0.99);
+    }
+
+    .brand {
+      font-family: "Mountains of Christmas", "Fredoka", cursive;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      line-height: 1.05;
+      color: var(--snow);
+      text-shadow:
+        0 2px 0 rgba(8, 30, 42, 0.35),
+        0 12px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: clamp(0.95rem, 1.8vw, 1.25rem);
+      font-weight: 500;
+      color: var(--gold-soft);
+      margin-bottom: 0.7rem;
+    }
+
+    .eyebrow::before {
+      content: "❄";
+      animation: twinkle 2.4s ease-in-out infinite;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.55; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+
+    h1.brand {
+      font-size: clamp(2.8rem, 8vw, 5.6rem);
+      max-width: 16ch;
+    }
+
+    h2 {
+      font-family: "Mountains of Christmas", "Fredoka", cursive;
+      font-size: clamp(2rem, 5.2vw, 3.6rem);
+      font-weight: 700;
+      line-height: 1.1;
+      margin-bottom: 0.55rem;
+      color: var(--snow);
+      text-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
+    }
+
+    .lead {
+      font-size: clamp(1.15rem, 2.4vw, 1.65rem);
+      font-weight: 400;
+      color: var(--frost);
+      max-width: 42ch;
+      line-height: 1.45;
+    }
+
+    .hero-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      align-items: end;
+      gap: clamp(1rem, 4vw, 3rem);
+      min-height: min(78vh, 720px);
+    }
+
+    .hero-copy { align-self: center; }
+
+    .hero-visual {
+      position: relative;
+      min-height: clamp(260px, 48vh, 520px);
+      align-self: stretch;
+    }
+
+    .hero-sky {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 70% 22%, rgba(230, 180, 90, 0.35) 0%, transparent 28%),
+        linear-gradient(180deg, transparent 35%, rgba(10, 51, 36, 0.55) 100%);
+      border-radius: 0;
+    }
+
+    .tree, .tree-b, .tree-c {
+      position: absolute;
+      bottom: 8%;
+      width: 0;
+      height: 0;
+      border-style: solid;
+      filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.35));
+    }
+
+    .tree {
+      left: 28%;
+      border-width: 0 70px 180px 70px;
+      border-color: transparent transparent #1f6b4a transparent;
+      animation: sway 5.5s ease-in-out infinite;
+      transform-origin: 50% 100%;
+    }
+
+    .tree::before, .tree::after {
+      content: "";
+      position: absolute;
+      left: -55px;
+      width: 0;
+      height: 0;
+      border-style: solid;
+    }
+
+    .tree::before {
+      top: -145px;
+      border-width: 0 55px 95px 55px;
+      border-color: transparent transparent #24855c transparent;
+    }
+
+    .tree::after {
+      top: -210px;
+      left: -40px;
+      border-width: 0 40px 75px 40px;
+      border-color: transparent transparent #2f9a6b transparent;
+    }
+
+    .tree-b {
+      left: 8%;
+      bottom: 6%;
+      border-width: 0 42px 120px 42px;
+      border-color: transparent transparent #16553b transparent;
+      opacity: 0.85;
+      animation: sway 6.2s ease-in-out infinite reverse;
+      transform-origin: 50% 100%;
+    }
+
+    .tree-c {
+      right: 10%;
+      bottom: 10%;
+      border-width: 0 50px 140px 50px;
+      border-color: transparent transparent #1a6144 transparent;
+      animation: sway 4.8s ease-in-out infinite;
+      transform-origin: 50% 100%;
+    }
+
+    .ornament {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      box-shadow: 0 0 12px rgba(230, 180, 90, 0.55);
+      animation: twinkle 2s ease-in-out infinite;
+    }
+
+    .ornament.gold { background: var(--gold); }
+    .ornament.berry { background: var(--berry); }
+    .ornament.mint { background: var(--mint); }
+
+    .star {
+      position: absolute;
+      top: 10%;
+      left: 58%;
+      width: 28px;
+      height: 28px;
+      background: var(--gold);
+      clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+      filter: drop-shadow(0 0 14px rgba(230, 180, 90, 0.85));
+      animation: twinkle 1.8s ease-in-out infinite;
+    }
+
+    .ground {
+      position: absolute;
+      left: -5%;
+      right: -5%;
+      bottom: 0;
+      height: 18%;
+      background: linear-gradient(180deg, rgba(247, 251, 255, 0.92), rgba(215, 238, 248, 0.75));
+      border-radius: 50% 50% 0 0 / 40% 40% 0 0;
+    }
+
+    .gift {
+      position: absolute;
+      bottom: 14%;
+      width: 42px;
+      height: 34px;
+      background: var(--berry);
+      border-radius: 4px;
+      box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.12);
+    }
+
+    .gift::before {
+      content: "";
+      position: absolute;
+      left: 45%;
+      top: 0;
+      width: 8px;
+      height: 100%;
+      background: var(--gold);
+    }
+
+    .gift::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 40%;
+      width: 100%;
+      height: 8px;
+      background: var(--gold);
+    }
+
+    .gift.a { left: 48%; }
+    .gift.b { left: 62%; background: #1f6b4a; width: 34px; height: 28px; }
+
+    @keyframes sway {
+      0%, 100% { transform: rotate(-1.5deg); }
+      50% { transform: rotate(1.8deg); }
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      margin-top: 1.4rem;
+      font-size: clamp(1rem, 1.8vw, 1.2rem);
+      color: var(--frost);
+    }
+
+    .meta-row span {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .meta-row span::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 8px rgba(230, 180, 90, 0.6);
+    }
+
+    .panel {
+      margin-top: 1rem;
+      max-width: 980px;
+    }
+
+    .goal-list {
+      list-style: none;
+      display: grid;
+      gap: 0.85rem;
+      margin-top: 1.4rem;
+      max-width: 52ch;
+    }
+
+    .goal-list li {
+      font-size: clamp(1.15rem, 2.3vw, 1.55rem);
+      line-height: 1.35;
+      padding-left: 1.6rem;
+      position: relative;
+      color: var(--frost);
+    }
+
+    .goal-list li::before {
+      content: "★";
+      position: absolute;
+      left: 0;
+      color: var(--gold);
+      font-size: 0.95em;
+    }
+
+    .problem-grid {
+      display: grid;
+      grid-template-columns: minmax(220px, 340px) 1fr;
+      gap: clamp(1.2rem, 3vw, 2.5rem);
+      align-items: start;
+      margin-top: 1.1rem;
+      width: min(100%, 1100px);
+    }
+
+    .board {
+      background: linear-gradient(160deg, rgba(247, 251, 255, 0.12), rgba(215, 238, 248, 0.05));
+      border: 1px solid rgba(247, 251, 255, 0.18);
+      border-radius: 18px;
+      padding: clamp(1rem, 2.5vw, 1.6rem);
+      backdrop-filter: blur(6px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+    }
+
+    .place-headers {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1fr;
+      gap: 0.4rem;
+      margin-bottom: 0.35rem;
+      text-align: center;
+      font-size: clamp(0.85rem, 1.5vw, 1.05rem);
+      color: var(--gold-soft);
+      font-weight: 500;
+    }
+
+    .place-headers span:first-child { visibility: hidden; }
+
+    .math-row {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1fr;
+      gap: 0.4rem;
+      align-items: center;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(2.4rem, 6vw, 4.2rem);
+      font-weight: 600;
+      line-height: 1.1;
+      min-height: 1.2em;
+    }
+
+    .math-row .op,
+    .math-row .label {
+      font-size: 0.55em;
+      color: var(--gold-soft);
+      text-align: right;
+      padding-right: 0.35rem;
+    }
+
+    .math-row .digit {
+      border-radius: 12px;
+      padding: 0.1em 0;
+      transition: background 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
+    }
+
+    .math-row .digit.glow {
+      background: rgba(230, 180, 90, 0.22);
+      box-shadow: 0 0 0 2px rgba(230, 180, 90, 0.35);
+      transform: scale(1.04);
+    }
+
+    .math-row.carry .digit {
+      font-size: 0.48em;
+      color: var(--gold);
+      min-height: 0.9em;
+    }
+
+    .math-row.line {
+      border-top: 3px solid rgba(247, 251, 255, 0.55);
+      margin-top: 0.25rem;
+      padding-top: 0.35rem;
+    }
+
+    .steps {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .step {
+      opacity: 0.28;
+      transform: translateX(8px);
+      transition: opacity 0.35s ease, transform 0.35s ease, background 0.35s ease;
+      background: rgba(247, 251, 255, 0.04);
+      border-left: 4px solid transparent;
+      border-radius: 0 14px 14px 0;
+      padding: 0.85rem 1rem;
+    }
+
+    .step.visible {
+      opacity: 1;
+      transform: translateX(0);
+      border-left-color: var(--mint);
+      background: rgba(126, 200, 163, 0.1);
+    }
+
+    .step.done {
+      border-left-color: var(--gold);
+      background: rgba(230, 180, 90, 0.12);
+    }
+
+    .step-num {
+      display: inline-block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--gold-soft);
+      margin-bottom: 0.2rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .step p {
+      font-size: clamp(1.15rem, 2.3vw, 1.55rem);
+      line-height: 1.35;
+      color: var(--snow);
+    }
+
+    .hint {
+      margin-top: 1rem;
+      font-size: clamp(0.95rem, 1.7vw, 1.15rem);
+      color: rgba(215, 238, 248, 0.8);
+    }
+
+    .btn-reveal {
+      appearance: none;
+      border: none;
+      cursor: pointer;
+      margin-top: 1rem;
+      padding: 0.75rem 1.2rem;
+      border-radius: 999px;
+      font: inherit;
+      font-size: clamp(1rem, 1.8vw, 1.15rem);
+      font-weight: 600;
+      color: var(--ink);
+      background: linear-gradient(135deg, var(--gold-soft), var(--gold));
+      box-shadow: 0 10px 24px rgba(230, 180, 90, 0.28);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-reveal:hover { transform: translateY(-2px); }
+    .btn-reveal:active { transform: translateY(0); }
+    .btn-reveal:disabled {
+      opacity: 0.45;
+      cursor: default;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .pair-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+      margin-top: 1.2rem;
+      width: min(100%, 980px);
+    }
+
+    .mini-board {
+      background: linear-gradient(160deg, rgba(247, 251, 255, 0.11), rgba(215, 238, 248, 0.04));
+      border: 1px solid rgba(247, 251, 255, 0.16);
+      border-radius: 16px;
+      padding: 1rem 1.1rem 1.15rem;
+    }
+
+    .mini-board h3 {
+      font-size: clamp(1.05rem, 2vw, 1.25rem);
+      color: var(--gold-soft);
+      font-weight: 500;
+      margin-bottom: 0.55rem;
+    }
+
+    .equation {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+    }
+
+    .answer {
+      margin-top: 0.45rem;
+      font-size: clamp(1.2rem, 2.4vw, 1.6rem);
+      color: var(--mint);
+      min-height: 1.5em;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    .answer.show { opacity: 1; }
+
+    .mission {
+      display: grid;
+      gap: 0.85rem;
+      margin-top: 1.2rem;
+      width: min(100%, 820px);
+    }
+
+    .mission-item {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 0.9rem;
+      align-items: center;
+      padding: 0.95rem 1.1rem;
+      border-radius: 16px;
+      background: rgba(247, 251, 255, 0.07);
+      border: 1px solid rgba(247, 251, 255, 0.14);
+      font-size: clamp(1.25rem, 2.6vw, 1.75rem);
+      font-weight: 500;
+    }
+
+    .mission-item .badge {
+      width: 2.1rem;
+      height: 2.1rem;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: rgba(230, 180, 90, 0.2);
+      color: var(--gold-soft);
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .mission-item .sol {
+      color: var(--mint);
+      font-variant-numeric: tabular-nums;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      min-width: 4ch;
+      text-align: right;
+    }
+
+    .mission-item .sol.show { opacity: 1; }
+
+    .finale {
+      text-align: center;
+      align-items: center;
+    }
+
+    .finale h2 {
+      font-size: clamp(2.6rem, 7vw, 5rem);
+      max-width: 16ch;
+    }
+
+    .finale .lead {
+      margin: 0.6rem auto 0;
+    }
+
+    .finale-ornaments {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      margin-top: 1.6rem;
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      animation: twinkle 2.2s ease-in-out infinite;
+    }
+
+    .nav {
+      position: fixed;
+      z-index: 10;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.85rem clamp(0.9rem, 2.5vw, 1.6rem) 1rem;
+      background: linear-gradient(180deg, transparent, rgba(7, 26, 40, 0.88) 35%);
+      pointer-events: none;
+    }
+
+    .nav > * { pointer-events: auto; }
+
+    .nav-btn {
+      appearance: none;
+      border: 1px solid rgba(247, 251, 255, 0.22);
+      background: rgba(13, 47, 66, 0.75);
+      color: var(--snow);
+      width: 3rem;
+      height: 3rem;
+      border-radius: 50%;
+      font-size: 1.35rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      background: rgba(230, 180, 90, 0.28);
+      transform: scale(1.05);
+    }
+
+    .progress {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      color: var(--frost);
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    .dots {
+      display: flex;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      max-width: 55vw;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: rgba(247, 251, 255, 0.28);
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .dot.active {
+      background: var(--gold);
+      transform: scale(1.25);
+      box-shadow: 0 0 10px rgba(230, 180, 90, 0.55);
+    }
+
+    .keys-hint {
+      position: fixed;
+      top: 0.9rem;
+      right: 1rem;
+      z-index: 10;
+      font-size: 0.85rem;
+      color: rgba(215, 238, 248, 0.65);
+      background: rgba(7, 26, 40, 0.35);
+      border: 1px solid rgba(247, 251, 255, 0.1);
+      border-radius: 999px;
+      padding: 0.35rem 0.75rem;
+      backdrop-filter: blur(4px);
+    }
+
+    @media (max-width: 820px) {
+      .hero-layout { grid-template-columns: 1fr; min-height: auto; gap: 1.2rem; }
+      .hero-visual { min-height: 220px; order: -1; }
+      .problem-grid, .pair-grid { grid-template-columns: 1fr; }
+      .keys-hint { display: none; }
+      h1.brand { max-width: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="snow" aria-hidden="true"></div>
+  <div class="keys-hint">← → · Space · клик</div>
+
+  <main class="deck" id="deck" tabindex="0" aria-live="polite">
+
+    <!-- 1. Заглавна -->
+    <section class="slide active" data-slide="0">
+      <div class="hero-layout">
+        <div class="hero-copy">
+          <p class="eyebrow">Урок по математика · 2. клас</p>
+          <h1 class="brand">Коледна математика</h1>
+          <p class="lead" style="margin-top:0.85rem">
+            Събиране и изваждане с преминаване до&nbsp;100 — стъпка по стъпка, от лесно към трудно.
+          </p>
+          <div class="meta-row">
+            <span>За учител и ученици</span>
+            <span>Единици → десетици</span>
+            <span>Големи числа за проектор</span>
+          </div>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+          <div class="hero-sky"></div>
+          <div class="star"></div>
+          <div class="tree-b"></div>
+          <div class="tree"></div>
+          <div class="tree-c"></div>
+          <span class="ornament gold" style="left:42%; top:42%"></span>
+          <span class="ornament berry" style="left:52%; top:55%"></span>
+          <span class="ornament mint" style="left:36%; top:58%"></span>
+          <span class="ornament gold" style="left:58%; top:48%; animation-delay:.4s"></span>
+          <div class="gift a"></div>
+          <div class="gift b"></div>
+          <div class="ground"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Увод -->
+    <section class="slide" data-slide="1">
+      <p class="eyebrow">Цел на урока</p>
+      <h2>Днес сме коледни математици</h2>
+      <p class="lead">Когато единиците станат 10 или повече — пренасяме една десетица. При изваждане, ако единиците не стигат — заемаме от десетиците.</p>
+      <ul class="goal-list">
+        <li>Събираме и изваждаме до 100 с преминаване.</li>
+        <li>Първо гледаме единиците, после десетиците.</li>
+        <li>Показваме пренасянето / заемането ясно на дъската.</li>
+      </ul>
+      <p class="hint">Натиснете Space или „Следваща стъпка“, за да разкриете стъпките в задачите.</p>
+    </section>
+
+    <!-- 3. Лесно събиране 28+5 -->
+    <section class="slide" data-slide="2" data-interactive="true">
+      <p class="eyebrow">Лесни събирания · 1</p>
+      <h2>28 + 5</h2>
+      <div class="problem-grid">
+        <div class="board" data-board="28+5">
+          <div class="place-headers"><span></span><span>дес.</span><span>ед.</span></div>
+          <div class="math-row carry"><span class="label"></span><span class="digit" data-cell="c-t"></span><span class="digit" data-cell="c-u"></span></div>
+          <div class="math-row"><span class="label"></span><span class="digit" data-cell="a-t">2</span><span class="digit" data-cell="a-u">8</span></div>
+          <div class="math-row"><span class="op">+</span><span class="digit" data-cell="b-t"></span><span class="digit" data-cell="b-u">5</span></div>
+          <div class="math-row line"><span class="label"></span><span class="digit" data-cell="r-t">?</span><span class="digit" data-cell="r-u">?</span></div>
+        </div>
+        <div class="steps" data-steps="28+5">
+          <div class="step" data-step="0">
+            <div class="step-num">Стъпка 1 · единици</div>
+            <p>8 + 5 = <strong>13</strong>. Пишем <strong>3</strong> при единиците и пренасяме <strong>1</strong> десетица.</p>
+          </div>
+          <div class="step" data-step="1">
+            <div class="step-num">Стъпка 2 · десетици</div>
+            <p>2 + пренесеното 1 = <strong>3</strong>. Резултат: <strong>33</strong>.</p>
+          </div>
+        </div>
+      </div>
+      <button class="btn-reveal" type="button" data-reveal="28+5">Следваща стъпка</button>
+    </section>
+
+    <!-- 4. Лесно събиране 47+6 -->
+    <section class="slide" data-slide="3" data-interactive="true">
+      <p class="eyebrow">Лесни събирания · 2</p>
+      <h2>47 + 6</h2>
+      <div class="problem-grid">
+        <div class="board" data-board="47+6">
+          <div class="place-headers"><span></span><span>дес.</span><span>ед.</span></div>
+          <div class="math-row carry"><span class="label"></span><span class="digit" data-cell="c-t"></span><span class="digit" data-cell="c-u"></span></div>
+          <div class="math-row"><span class="label"></span><span class="digit" data-cell="a-t">4</span><span class="digit" data-cell="a-u">7</span></div>
+          <div class="math-row"><span class="op">+</span><span class="digit" data-cell="b-t"></span><span class="digit" data-cell="b-u">6</span></div>
+          <div class="math-row line"><span class="label"></span><span class="digit" data-cell="r-t">?</span><span class="digit" data-cell="r-u">?</span></div>
+        </div>
+        <div class="steps" data-steps="47+6">
+          <div class="step" data-step="0">
+            <div class="step-num">Стъпка 1 · единици</div>
+            <p>7 + 6 = <strong>13</strong>. Пишем <strong>3</strong>, пренасяме <strong>1</strong>.</p>
+          </div>
+          <div class="step" data-step="1">
+            <div class="step-num">Стъпка 2 · десетици</div>
+            <p>4 + 1 = <strong>5</strong>. Резултат: <strong>53</strong>.</p>
+          </div>
+        </div>
+      </div>
+      <button class="btn-reveal" type="button" data-reveal="47+6">Следваща стъпка</button>
+    </section>
+
+    <!-- 5. Средно 36+28 -->
+    <section class="slide" data-slide="4" data-interactive="true">
+      <p class="eyebrow">Средни събирания · 1</p>
+      <h2>36 + 28</h2>
+      <div class="problem-grid">
+        <div class="board" data-board="36+28">
+          <div class="place-headers"><span></span><span>дес.</span><span>ед.</span></div>
+          <div class="math-row carry"><span class="label"></span><span class="digit" data-cell="c-t"></span><span class="digit" data-cell="c-u"></span></div>
+          <div class="math-row"><span class="label"></span><span class="digit" data-cell="a-t">3</span><span class="digit" data-cell="a-u">6</span></div>
+          <div class="math-row"><span class="op">+</span><span class="digit" data-cell="b-t">2</span><span class="digit" data-cell="b-u">8</span></div>
+          <div class="math-row line"><span class="label"></span><span class="digit" data-cell="r-t">?</span><span class="digit" data-cell="r-u">?</span></div>
+        </div>
+        <div class="steps" data-steps="36+28">
+          <div class="step" data-step="0">
+            <div class="step-num">Стъпка 1 · единици</div>
+            <p>6 + 8 = <strong>14</strong>. Пишем <strong>4</strong>, пренасяме <strong>1</strong>.</p>
+          </div>
+          <div class="step" data-step="1">
+            <div class="step-num">Стъпка 2 · десетици</div>
+            <p>3 + 2 + 1 = <strong>6</strong>. Резултат: <strong>64</strong>.</p>
+          </div>
+        </div>
+      </div>
+      <button class="btn-reveal" type="button" data-reveal="36+28">Следваща стъпка</button>
+    </section>
+
+    <!-- 6. Средно 59+17 -->
+    <section class="slide" data-slide="5" data-interactive="true">
+      <p class="eyebrow">Средни събирания · 2</p>
+      <h2>59 + 17</h2>
+      <div class="problem-grid">
+        <div class="board" data-board="59+17">
+          <div class="place-headers"><span></span><span>дес.</span><span>ед.</span></div>
+          <div class="math-row carry"><span class="label"></span><span class="digit" data-cell="c-t"></span><span class="digit" data-cell="c-u"></span></div>
+          <div class="math-row"><span class="label"></span><span class="digit" data-cell="a-t">5</span><span class="digit" data-cell="a-u">9</span></div>
+          <div class="math-row"><span class="op">+</span><span class="digit" data-cell="b-t">1</span><span class="digit" data-cell="b-u">7</span></div>
+          <div class="math-row line"><span class="label"></span><span class="digit" data-cell="r-t">?</span><span class="digit" data-cell="r-u">?</span></div>
+        </div>
+        <div class="steps" data-steps="59+17">
+          <div class="step" data-step="0">
+            <div class="step-num">Стъпка 1 · единици</div>
+            <p>9 + 7 = <strong>16</strong>. Пишем <strong>6</strong>, пренасяме <strong>1</strong>.</p>
+          </div>
+          <div class="step" data-step="1">
+            <div class="step-num">Стъпка 2 · десетици</div>
+            <p>5 + 1 + 1 = <strong>7</strong>. Резултат: <strong>76</strong>.</p>
+          </div>
+        </div>
+      </div>
+      <button class="btn-reveal" type="button" data-reveal="59+17">Следваща стъпка</button>
+    </section>
+
+    <!-- 7. Трудни събирания -->
+    <section class="slide" data-slide="6" data-interactive="true">
+      <p class="eyebrow">По-трудни събирания</p>
+      <h2>Две коледни предизвикателства</h2>
+      <div class="pair-grid">
+        <div class="mini-board" data-pair="67+25">
+          <h3>Задача А</h3>
+          <div class="equation">67 + 25</div>
+          <p class="hint" style="margin-top:0.5rem">7+5=12 → пишем 2, пренасяме 1<br />6+2+1=<strong>9</strong></p>
+          <div class="answer" data-ans="67+25">= 92</div>
+        </div>
+        <div class="mini-board" data-pair="48+37">
+          <h3>Задача Б</h3>
+          <div class="equation">48 + 37</div>
+          <p class="hint" style="margin-top:0.5rem">8+7=15 → пишем 5, пренасяме 1<br />4+3+1=<strong>8</strong></p>
+          <div class="answer" data-ans="48+37">= 85</div>
+        </div>
+      </div>
+      <button class="btn-reveal" type="button" data-reveal-pair="hard-add">Покажи отговорите</button>
+    </section>
+
+    <!-- 8. Лесна изваждане -->
+    <section class="slide" data-slide="7" data-interactive="true">
+      <p class="eyebrow">Лесни изваждания · заемане</p>
+      <h2>42 − 7</h2>
+      <div class="problem-grid">
+        <div class="board" data-board="42-7">
+          <div class="place-headers"><span></span><span>дес.</span><span>ед.</span></div>
+          <div class="math-row carry"><span class="label"></span><span class="digit" data-cell="c-t"></span><span class="digit" data-cell="c-u"></span></div>
+          <div class="math-row"><span class="label"></span><span class="digit" data-cell="a-t">4</span><span class="digit" data-cell="a-u">2</span></div>
+          <div class="math-row"><span class="op">−</span><span class="digit" data-cell="b-t"></span><span class="digit" data-cell="b-u">7</span></div>
+          <div class="math-row line"><span class="label"></span><span class="digit" data-cell="r-t">?</span><span class="digit" data-cell="r-u">?</span></div>
+        </div>
+        <div class="steps" data-steps="42-7">
+          <div class="step" data-step="0">
+            <div class="step-num">Стъпка 1 · единици</div>
+            <p>2 &lt; 7 → заемаме 1 десетица. 12 − 7 = <strong>5</strong>.</p>
+          </div>
+          <div class="step" data-step="1">
+            <div class="step-num">Стъпка 2 · десетици</div>
+            <p>Остават 3 десетици. Резултат: <strong>35</strong>.</p>
+          </div>
+        </div>
+      </div>
+      <button class="btn-reveal" type="button" data-reveal="42-7">Следваща стъпка</button>
+    </section>
+
+    <!-- 9. Средна изваждане -->
+    <section class="slide" data-slide="8" data-interactive="true">
+      <p class="eyebrow">Средни изваждания · заемане</p>
+      <h2>53 − 28</h2>
+      <div class="problem-grid">
+        <div class="board" data-board="53-28">
+          <div class="place-headers"><span></span><span>дес.</span><span>ед.</span></div>
+          <div class="math-row carry"><span class="label"></span><span class="digit" data-cell="c-t"></span><span class="digit" data-cell="c-u"></span></div>
+          <div class="math-row"><span class="label"></span><span class="digit" data-cell="a-t">5</span><span class="digit" data-cell="a-u">3</span></div>
+          <div class="math-row"><span class="op">−</span><span class="digit" data-cell="b-t">2</span><span class="digit" data-cell="b-u">8</span></div>
+          <div class="math-row line"><span class="label"></span><span class="digit" data-cell="r-t">?</span><span class="digit" data-cell="r-u">?</span></div>
+        </div>
+        <div class="steps" data-steps="53-28">
+          <div class="step" data-step="0">
+            <div class="step-num">Стъпка 1 · единици</div>
+            <p>3 &lt; 8 → заемаме. 13 − 8 = <strong>5</strong>.</p>
+          </div>
+          <div class="step" data-step="1">
+            <div class="step-num">Стъпка 2 · десетици</div>
+            <p>4 − 2 = <strong>2</strong>. Резултат: <strong>25</strong>.</p>
+          </div>
+        </div>
+      </div>
+      <button class="btn-reveal" type="button" data-reveal="53-28">Следваща стъпка</button>
+    </section>
+
+    <!-- 10. Трудна изваждане 1 -->
+    <section class="slide" data-slide="9" data-interactive="true">
+      <p class="eyebrow">По-трудни изваждания · 1</p>
+      <h2>81 − 46</h2>
+      <div class="problem-grid">
+        <div class="board" data-board="81-46">
+          <div class="place-headers"><span></span><span>дес.</span><span>ед.</span></div>
+          <div class="math-row carry"><span class="label"></span><span class="digit" data-cell="c-t"></span><span class="digit" data-cell="c-u"></span></div>
+          <div class="math-row"><span class="label"></span><span class="digit" data-cell="a-t">8</span><span class="digit" data-cell="a-u">1</span></div>
+          <div class="math-row"><span class="op">−</span><span class="digit" data-cell="b-t">4</span><span class="digit" data-cell="b-u">6</span></div>
+          <div class="math-row line"><span class="label"></span><span class="digit" data-cell="r-t">?</span><span class="digit" data-cell="r-u">?</span></div>
+        </div>
+        <div class="steps" data-steps="81-46">
+          <div class="step" data-step="0">
+            <div class="step-num">Стъпка 1 · единици</div>
+            <p>1 &lt; 6 → заемаме. 11 − 6 = <strong>5</strong>.</p>
+          </div>
+          <div class="step" data-step="1">
+            <div class="step-num">Стъпка 2 · десетици</div>
+            <p>7 − 4 = <strong>3</strong>. Резултат: <strong>35</strong>.</p>
+          </div>
+        </div>
+      </div>
+      <button class="btn-reveal" type="button" data-reveal="81-46">Следваща стъпка</button>
+    </section>
+
+    <!-- 11. Трудна изваждане 2 -->
+    <section class="slide" data-slide="10" data-interactive="true">
+      <p class="eyebrow">По-трудни изваждания · 2</p>
+      <h2>70 − 38</h2>
+      <div class="problem-grid">
+        <div class="board" data-board="70-38">
+          <div class="place-headers"><span></span><span>дес.</span><span>ед.</span></div>
+          <div class="math-row carry"><span class="label"></span><span class="digit" data-cell="c-t"></span><span class="digit" data-cell="c-u"></span></div>
+          <div class="math-row"><span class="label"></span><span class="digit" data-cell="a-t">7</span><span class="digit" data-cell="a-u">0</span></div>
+          <div class="math-row"><span class="op">−</span><span class="digit" data-cell="b-t">3</span><span class="digit" data-cell="b-u">8</span></div>
+          <div class="math-row line"><span class="label"></span><span class="digit" data-cell="r-t">?</span><span class="digit" data-cell="r-u">?</span></div>
+        </div>
+        <div class="steps" data-steps="70-38">
+          <div class="step" data-step="0">
+            <div class="step-num">Стъпка 1 · единици</div>
+            <p>0 &lt; 8 → заемаме. 10 − 8 = <strong>2</strong>.</p>
+          </div>
+          <div class="step" data-step="1">
+            <div class="step-num">Стъпка 2 · десетици</div>
+            <p>6 − 3 = <strong>3</strong>. Резултат: <strong>32</strong>.</p>
+          </div>
+        </div>
+      </div>
+      <button class="btn-reveal" type="button" data-reveal="70-38">Следваща стъпка</button>
+    </section>
+
+    <!-- 12. Коледна мисия -->
+    <section class="slide" data-slide="11" data-interactive="true">
+      <p class="eyebrow">Коледна мисия</p>
+      <h2>Смесено предизвикателство</h2>
+      <p class="lead">Помогнете на Дядо Коледа да провери списъка с подаръци!</p>
+      <div class="mission" data-mission="xmas">
+        <div class="mission-item">
+          <span class="badge">1</span>
+          <span>34 + 29</span>
+          <span class="sol" data-sol="63">63</span>
+        </div>
+        <div class="mission-item">
+          <span class="badge">2</span>
+          <span>56 + 18</span>
+          <span class="sol" data-sol="74">74</span>
+        </div>
+        <div class="mission-item">
+          <span class="badge">3</span>
+          <span>91 − 47</span>
+          <span class="sol" data-sol="44">44</span>
+        </div>
+        <div class="mission-item">
+          <span class="badge">4</span>
+          <span>80 − 25</span>
+          <span class="sol" data-sol="55">55</span>
+        </div>
+      </div>
+      <button class="btn-reveal" type="button" data-reveal-mission="xmas">Покажи отговорите</button>
+    </section>
+
+    <!-- 13. Край -->
+    <section class="slide finale" data-slide="12">
+      <p class="eyebrow">Край на урока</p>
+      <h2 class="brand">Браво, коледни математици!</h2>
+      <p class="lead">
+        Помнете: първо единиците, после десетиците. Ако трябва — пренасяме или заемаме. Весела Коледа!
+      </p>
+      <div class="finale-ornaments" aria-hidden="true">❄ ★ ❄</div>
+      <p class="hint" style="margin-top:1.4rem">Може да се върнете към задачите с ← или точките долу.</p>
+    </section>
+  </main>
+
+  <nav class="nav" aria-label="Навигация между слайдове">
+    <button class="nav-btn" id="prevBtn" type="button" aria-label="Предишен слайд">←</button>
+    <div class="progress">
+      <span id="pageLabel">1 / 13</span>
+      <div class="dots" id="dots"></div>
+    </div>
+    <button class="nav-btn" id="nextBtn" type="button" aria-label="Следващ слайд">→</button>
+  </nav>
+
+  <script>
+    const scripts = {
+      "28+5": [
+        {
+          highlight: ["a-u", "b-u"],
+          cells: { "c-t": "1", "r-u": "3" }
+        },
+        {
+          highlight: ["a-t", "c-t", "r-t"],
+          cells: { "r-t": "3" }
+        }
+      ],
+      "47+6": [
+        {
+          highlight: ["a-u", "b-u"],
+          cells: { "c-t": "1", "r-u": "3" }
+        },
+        {
+          highlight: ["a-t", "c-t", "r-t"],
+          cells: { "r-t": "5" }
+        }
+      ],
+      "36+28": [
+        {
+          highlight: ["a-u", "b-u"],
+          cells: { "c-t": "1", "r-u": "4" }
+        },
+        {
+          highlight: ["a-t", "b-t", "c-t", "r-t"],
+          cells: { "r-t": "6" }
+        }
+      ],
+      "59+17": [
+        {
+          highlight: ["a-u", "b-u"],
+          cells: { "c-t": "1", "r-u": "6" }
+        },
+        {
+          highlight: ["a-t", "b-t", "c-t", "r-t"],
+          cells: { "r-t": "7" }
+        }
+      ],
+      "42-7": [
+        {
+          highlight: ["a-u", "b-u", "a-t"],
+          cells: { "c-t": "3", "c-u": "12", "a-t": "4", "a-u": "2", "r-u": "5" }
+        },
+        {
+          highlight: ["c-t", "r-t"],
+          cells: { "r-t": "3" }
+        }
+      ],
+      "53-28": [
+        {
+          highlight: ["a-u", "b-u", "a-t"],
+          cells: { "c-t": "4", "c-u": "13", "r-u": "5" }
+        },
+        {
+          highlight: ["c-t", "b-t", "r-t"],
+          cells: { "r-t": "2" }
+        }
+      ],
+      "81-46": [
+        {
+          highlight: ["a-u", "b-u", "a-t"],
+          cells: { "c-t": "7", "c-u": "11", "r-u": "5" }
+        },
+        {
+          highlight: ["c-t", "b-t", "r-t"],
+          cells: { "r-t": "3" }
+        }
+      ],
+      "70-38": [
+        {
+          highlight: ["a-u", "b-u", "a-t"],
+          cells: { "c-t": "6", "c-u": "10", "r-u": "2" }
+        },
+        {
+          highlight: ["c-t", "b-t", "r-t"],
+          cells: { "r-t": "3" }
+        }
+      ]
+    };
+
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    const dotsEl = document.getElementById("dots");
+    const pageLabel = document.getElementById("pageLabel");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const deck = document.getElementById("deck");
+
+    let index = 0;
+    const progress = {};
+
+    slides.forEach((_, i) => {
+      const dot = document.createElement("button");
+      dot.className = "dot" + (i === 0 ? " active" : "");
+      dot.type = "button";
+      dot.setAttribute("aria-label", "Слайд " + (i + 1));
+      dot.addEventListener("click", () => goTo(i));
+      dotsEl.appendChild(dot);
+    });
+
+    function clearBoard(id) {
+      const board = document.querySelector('[data-board="' + id + '"]');
+      if (!board) return;
+      board.querySelectorAll(".digit").forEach((el) => el.classList.remove("glow"));
+      const carryT = board.querySelector('[data-cell="c-t"]');
+      const carryU = board.querySelector('[data-cell="c-u"]');
+      if (carryT) carryT.textContent = "";
+      if (carryU) carryU.textContent = "";
+      const rT = board.querySelector('[data-cell="r-t"]');
+      const rU = board.querySelector('[data-cell="r-u"]');
+      if (rT) rT.textContent = "?";
+      if (rU) rU.textContent = "?";
+
+      // restore original top digits that we may overwrite visually via carry notes
+      const originals = {
+        "42-7": { "a-t": "4", "a-u": "2" },
+        "53-28": { "a-t": "5", "a-u": "3" },
+        "81-46": { "a-t": "8", "a-u": "1" },
+        "70-38": { "a-t": "7", "a-u": "0" },
+        "28+5": { "a-t": "2", "a-u": "8" },
+        "47+6": { "a-t": "4", "a-u": "7" },
+        "36+28": { "a-t": "3", "a-u": "6" },
+        "59+17": { "a-t": "5", "a-u": "9" }
+      };
+      const o = originals[id];
+      if (o) {
+        Object.keys(o).forEach((key) => {
+          const cell = board.querySelector('[data-cell="' + key + '"]');
+          if (cell) cell.textContent = o[key];
+        });
+      }
+    }
+
+    function resetInteractive(slide) {
+      const revealBtn = slide.querySelector("[data-reveal]");
+      if (revealBtn) {
+        const id = revealBtn.getAttribute("data-reveal");
+        progress[id] = 0;
+        clearBoard(id);
+        slide.querySelectorAll(".step").forEach((s) => s.classList.remove("visible", "done"));
+        revealBtn.disabled = false;
+        revealBtn.textContent = "Следваща стъпка";
+      }
+
+      const pairBtn = slide.querySelector("[data-reveal-pair]");
+      if (pairBtn) {
+        slide.querySelectorAll(".answer").forEach((a) => a.classList.remove("show"));
+        pairBtn.disabled = false;
+        pairBtn.textContent = "Покажи отговорите";
+      }
+
+      const missionBtn = slide.querySelector("[data-reveal-mission]");
+      if (missionBtn) {
+        slide.querySelectorAll(".sol").forEach((s) => s.classList.remove("show"));
+        missionBtn.disabled = false;
+        missionBtn.textContent = "Покажи отговорите";
+      }
+    }
+
+    function applyStep(id, stepIndex) {
+      const board = document.querySelector('[data-board="' + id + '"]');
+      const stepsRoot = document.querySelector('[data-steps="' + id + '"]');
+      const plan = scripts[id];
+      if (!board || !plan || stepIndex < 0 || stepIndex >= plan.length) return;
+
+      board.querySelectorAll(".digit").forEach((el) => el.classList.remove("glow"));
+      const step = plan[stepIndex];
+      Object.keys(step.cells).forEach((key) => {
+        const cell = board.querySelector('[data-cell="' + key + '"]');
+        if (cell) cell.textContent = step.cells[key];
+      });
+      (step.highlight || []).forEach((key) => {
+        const cell = board.querySelector('[data-cell="' + key + '"]');
+        if (cell) cell.classList.add("glow");
+      });
+
+      if (stepsRoot) {
+        stepsRoot.querySelectorAll(".step").forEach((el, i) => {
+          el.classList.toggle("visible", i <= stepIndex);
+          el.classList.toggle("done", i < stepIndex);
+        });
+      }
+    }
+
+    function advanceReveal(id, btn) {
+      const plan = scripts[id];
+      if (!plan) return false;
+      const current = progress[id] || 0;
+      if (current >= plan.length) return false;
+      applyStep(id, current);
+      progress[id] = current + 1;
+      if (progress[id] >= plan.length) {
+        btn.disabled = true;
+        btn.textContent = "Готово ✓";
+      }
+      return true;
+    }
+
+    function goTo(next) {
+      if (next < 0 || next >= slides.length || next === index) return;
+      const prev = slides[index];
+      const upcoming = slides[next];
+      prev.classList.remove("active");
+      prev.classList.add("leaving");
+      setTimeout(() => prev.classList.remove("leaving"), 420);
+      upcoming.classList.add("active");
+      index = next;
+      pageLabel.textContent = (index + 1) + " / " + slides.length;
+      dotsEl.querySelectorAll(".dot").forEach((d, i) => d.classList.toggle("active", i === index));
+      resetInteractive(upcoming);
+    }
+
+    function nextSlide() { goTo(index + 1); }
+    function prevSlide() { goTo(index - 1); }
+
+    function handleRevealOnCurrent() {
+      const slide = slides[index];
+      const btn = slide.querySelector("[data-reveal]");
+      if (btn && !btn.disabled) {
+        advanceReveal(btn.getAttribute("data-reveal"), btn);
+        return true;
+      }
+      const pairBtn = slide.querySelector("[data-reveal-pair]");
+      if (pairBtn && !pairBtn.disabled) {
+        slide.querySelectorAll(".answer").forEach((a) => a.classList.add("show"));
+        pairBtn.disabled = true;
+        pairBtn.textContent = "Готово ✓";
+        return true;
+      }
+      const missionBtn = slide.querySelector("[data-reveal-mission]");
+      if (missionBtn && !missionBtn.disabled) {
+        slide.querySelectorAll(".sol").forEach((s) => s.classList.add("show"));
+        missionBtn.disabled = true;
+        missionBtn.textContent = "Готово ✓";
+        return true;
+      }
+      return false;
+    }
+
+    document.querySelectorAll("[data-reveal]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        advanceReveal(btn.getAttribute("data-reveal"), btn);
+      });
+    });
+
+    document.querySelectorAll("[data-reveal-pair]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const slide = btn.closest(".slide");
+        slide.querySelectorAll(".answer").forEach((a) => a.classList.add("show"));
+        btn.disabled = true;
+        btn.textContent = "Готово ✓";
+      });
+    });
+
+    document.querySelectorAll("[data-reveal-mission]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const slide = btn.closest(".slide");
+        slide.querySelectorAll(".sol").forEach((s) => s.classList.add("show"));
+        btn.disabled = true;
+        btn.textContent = "Готово ✓";
+      });
+    });
+
+    prevBtn.addEventListener("click", (e) => { e.stopPropagation(); prevSlide(); });
+    nextBtn.addEventListener("click", (e) => { e.stopPropagation(); nextSlide(); });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === "PageDown") {
+        e.preventDefault();
+        nextSlide();
+      } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+        e.preventDefault();
+        prevSlide();
+      } else if (e.key === " " || e.key === "Enter") {
+        e.preventDefault();
+        if (!handleRevealOnCurrent()) nextSlide();
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        goTo(0);
+      } else if (e.key === "End") {
+        e.preventDefault();
+        goTo(slides.length - 1);
+      }
+    });
+
+    document.body.addEventListener("click", (e) => {
+      if (e.target.closest("button, a, .dot, .nav")) return;
+      // click right half → next, left half → prev
+      if (e.clientX > window.innerWidth * 0.66) nextSlide();
+      else if (e.clientX < window.innerWidth * 0.33) prevSlide();
+      else handleRevealOnCurrent();
+    });
+
+    // Snowflakes
+    const snow = document.getElementById("snow");
+    const flakeChars = ["❄", "❅", "✦", "·"];
+    for (let i = 0; i < 42; i++) {
+      const flake = document.createElement("span");
+      flake.className = "flake";
+      flake.textContent = flakeChars[i % flakeChars.length];
+      flake.style.left = Math.random() * 100 + "%";
+      flake.style.fontSize = (0.55 + Math.random() * 1.1) + "rem";
+      flake.style.animationDuration = (7 + Math.random() * 12) + "s";
+      flake.style.animationDelay = (-Math.random() * 14) + "s";
+      flake.style.opacity = String(0.35 + Math.random() * 0.55);
+      snow.appendChild(flake);
+    }
+
+    deck.focus({ preventScroll: true });
+  </script>
+</body>
+</html>
